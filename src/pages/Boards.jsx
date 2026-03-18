@@ -53,7 +53,7 @@ const Boards = () => {
               key={board.id}
               hoverable
               style={{
-                width: 260, // 👈 bigger
+                width: 260, 
                 cursor: "pointer",
                 position: "relative",
               }}
@@ -62,7 +62,7 @@ const Boards = () => {
                   alt="board"
                   src={boardImages[index % boardImages.length]}
                   style={{
-                    height: 140, // 👈 bigger image
+                    height: 140, 
                     objectFit: "cover",
                   }}
                 />
