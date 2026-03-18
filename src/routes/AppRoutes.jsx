@@ -5,7 +5,7 @@ import BoardDetail from "../pages/BoardDetail";
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/boards" element={<Boards />} />
+      <Route path="/" element={<Boards />} />
       <Route path="/boards/:boardId" element={<BoardDetail />} />
     </Routes>
   );

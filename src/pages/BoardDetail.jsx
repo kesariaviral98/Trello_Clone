@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Button, Card, Input } from "antd";
+import { DeleteOutlined } from "@ant-design/icons";
 import { useParams } from "react-router-dom";
-import { getLists, getCards, createList, createCard, deleteList, deleteCard } from "../api/trello";
+import {
+  getLists,
+  getCards,
+  createList,
+  createCard,
+  deleteList,
+  deleteCard,
+} from "../api/trello";
 import CardDetail from "../components/CardDetail";
 
 const BoardDetail = () => {
@@ -12,7 +20,7 @@ const BoardDetail = () => {
   const [selectedCard, setSelectedCard] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [newListName, setNewListName] = useState("");
-  const [newCardName, setNewCardName] = useState({}); 
+  const [newCardName, setNewCardName] = useState({});
 
   useEffect(() => {
     fetchListsAndCards();
@@ -64,13 +72,14 @@ const BoardDetail = () => {
       style={{
         padding: "20px",
         minHeight: "100vh",
-        background:
-          "url('../src/assests/img.jpg')",
+        background: "url('../src/assets/img.jpg')",
         backgroundSize: "cover",
         backgroundRepeat: "no-repeat",
       }}
     >
-      <h2 style={{ color: "#fff", marginBottom: "20px" }}>Board Details</h2>
+      <h2 style={{ color: "#fff", marginBottom: "20px" }}>
+        Board Details
+      </h2>
 
       {/* Add new list */}
       <div style={{ display: "flex", gap: "10px", marginBottom: "30px" }}>
@@ -115,10 +124,18 @@ const BoardDetail = () => {
                 marginBottom: "10px",
               }}
             >
-              <h3 style={{ margin: 0, fontSize: "16px" }}>{list.name}</h3>
-              <Button danger size="small" onClick={() => handleDeleteList(list.id)}>
-                X
-              </Button>
+              <h3 style={{ margin: 0, fontSize: "16px" }}>
+                {list.name}
+              </h3>
+
+              {/* ✅ Trash icon */}
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                size="small"
+                onClick={() => handleDeleteList(list.id)}
+              />
             </div>
 
             {/* Cards */}
@@ -135,18 +152,25 @@ const BoardDetail = () => {
                 }}
                 onClick={() => openCard(card)}
               >
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                  }}
+                >
                   <span>{card.name}</span>
+
+                  {/* ✅ Trash icon */}
                   <Button
+                    type="text"
                     danger
+                    icon={<DeleteOutlined />}
                     size="small"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteCard(card.id);
                     }}
-                  >
-                    X
-                  </Button>
+                  />
                 </div>
               </Card>
             ))}
@@ -156,9 +180,17 @@ const BoardDetail = () => {
               <Input
                 placeholder="New card name"
                 value={newCardName[list.id] || ""}
-                onChange={(e) => setNewCardName({ ...newCardName, [list.id]: e.target.value })}
+                onChange={(e) =>
+                  setNewCardName({
+                    ...newCardName,
+                    [list.id]: e.target.value,
+                  })
+                }
               />
-              <Button type="primary" onClick={() => handleCreateCard(list.id)}>
+              <Button
+                type="primary"
+                onClick={() => handleCreateCard(list.id)}
+              >
                 Add Card
               </Button>
             </div>
