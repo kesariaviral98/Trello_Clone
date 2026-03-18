@@ -128,7 +128,7 @@ const BoardDetail = () => {
                 {list.name}
               </h3>
 
-              {/* ✅ Trash icon */}
+              {/* Trash icon */}
               <Button
                 type="text"
                 danger
@@ -160,7 +160,7 @@ const BoardDetail = () => {
                 >
                   <span>{card.name}</span>
 
-                  {/* ✅ Trash icon */}
+                  {/* Trash icon */}
                   <Button
                     type="text"
                     danger
