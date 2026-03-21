@@ -141,11 +141,17 @@ export const deleteCheckItem = async (checklistId, checkItemId) => {
   );
 };
 
-export const updateCheckItemState = async (checklistId, checkItemId, state) => {
+export const updateCheckItemState = async (cardId, checkItemId, state) => {
   await axios.put(
-    `https://api.trello.com/1/checklists/${checklistId}/checkItems/${checkItemId}`,
+    `${BASE_URL}/cards/${cardId}/checkItem/${checkItemId}`,
     null,
-    { params: { state, key: API_KEY, token: TOKEN } }
+    {
+      params: {
+        state: state,
+        key: API_KEY,
+        token: TOKEN,
+      },
+    }
   );
 };
 
