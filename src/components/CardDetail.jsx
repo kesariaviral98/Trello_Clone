@@ -94,7 +94,7 @@ const CardDetail = ({ card, visible, onClose }) => {
     setChecklists(updated);
   };
 
-  // 🔥 FIX: cardId use
+
   const handleToggleCheckItem = async (cardId, checkItem, checked) => {
     const newState = checked ? "complete" : "incomplete";
 
