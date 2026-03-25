@@ -1,9 +1,11 @@
 import axios from "axios";
 
-const API_KEY = "REDACTED_API_KEY";
-const TOKEN = "REDACTED_API_TOKEN";
+import config from "../config";
 
-const BASE_URL = "https://api.trello.com/1";
+const BASE_URL = config.BASE_URL;
+const API_KEY = config.API_KEY;
+const TOKEN = config.TOKEN;
+
 
 export const getBoards = async () => {
   const response = await axios.get(
