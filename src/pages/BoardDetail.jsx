@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Button, Card, Input } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
+import { Button, Input } from "antd";
 import { useParams } from "react-router-dom";
+
 import {
   getLists,
   getCards,
@@ -10,10 +10,13 @@ import {
   deleteList,
   deleteCard,
 } from "../api/trello";
-import CardDetail from "../components/CardDetail";
 
-const BoardDetail = () => {
-  const { boardId } = useParams();
+import CardDetail from "../components/CardDetail";
+import ListContainer from "../components/ListContainer";
+
+const BoardDetail = function () {
+  const params = useParams();
+  const boardId = params.boardId;
 
   const [lists, setLists] = useState([]);
   const [cards, setCards] = useState({});
@@ -22,50 +25,74 @@ const BoardDetail = () => {
   const [newListName, setNewListName] = useState("");
   const [newCardName, setNewCardName] = useState({});
 
-  useEffect(() => {
+  useEffect(function () {
     fetchListsAndCards();
   }, [boardId]);
 
-  const fetchListsAndCards = async () => {
+  async function fetchListsAndCards() {
     const fetchedLists = await getLists(boardId);
     setLists(fetchedLists);
 
     const allCards = {};
-    for (const list of fetchedLists) {
+
+    for (let i = 0; i < fetchedLists.length; i = i + 1) {
+      const list = fetchedLists[i];
       const listCards = await getCards(list.id);
       allCards[list.id] = listCards;
     }
-    setCards(allCards);
-  };
 
-  const handleCreateList = async () => {
-    if (!newListName) return;
+    setCards(allCards);
+  }
+
+  async function handleCreateList() {
+    if (newListName === "") {
+      return;
+    }
+
     await createList(boardId, newListName);
     setNewListName("");
     fetchListsAndCards();
-  };
+  }
 
-  const handleCreateCard = async (listId) => {
-    if (!newCardName[listId]) return;
-    await createCard(listId, newCardName[listId]);
-    setNewCardName({ ...newCardName, [listId]: "" });
+  async function handleCreateCard(listId) {
+    const value = newCardName[listId];
+
+    if (value === undefined) {
+      return;
+    }
+
+    if (value === "") {
+      return;
+    }
+
+    const updated = {};
+
+    for (const key in newCardName) {
+      updated[key] = newCardName[key];
+    }
+
+    updated[listId] = "";
+
+    setNewCardName(updated);
+
+    await createCard(listId, value);
     fetchListsAndCards();
-  };
+  }
 
-  const handleDeleteList = async (listId) => {
+  async function handleDeleteList(listId) {
     await deleteList(listId);
     fetchListsAndCards();
-  };
+  }
 
-  const handleDeleteCard = async (cardId) => {
+  async function handleDeleteCard(cardId) {
     await deleteCard(cardId);
     fetchListsAndCards();
-  };
+  }
 
-  const openCard = (card) => {
+  function openCard(card) {
     setSelectedCard(card);
     setModalVisible(true);
-  };
+  }
 
   return (
     <div
@@ -81,20 +108,21 @@ const BoardDetail = () => {
         Board Details
       </h2>
 
-      {/* Add new list */}
       <div style={{ display: "flex", gap: "10px", marginBottom: "30px" }}>
         <Input
           placeholder="New list name"
           value={newListName}
-          onChange={(e) => setNewListName(e.target.value)}
+          onChange={function (event) {
+            setNewListName(event.target.value);
+          }}
           style={{ width: "250px" }}
         />
+
         <Button type="primary" onClick={handleCreateList}>
           Add List
         </Button>
       </div>
 
-      {/* Lists */}
       <div
         style={{
           display: "flex",
@@ -104,106 +132,55 @@ const BoardDetail = () => {
           paddingBottom: "20px",
         }}
       >
-        {lists.map((list) => (
-          <div
-            key={list.id}
-            style={{
-              minWidth: "300px",
-              backgroundColor: "#ebecf0",
-              borderRadius: "6px",
-              padding: "10px",
-              boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-            }}
-          >
-            {/* List header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "10px",
+        {lists.map(function (list) {
+          let listCards = cards[list.id];
+          let safeCards = [];
+
+          if (listCards !== undefined) {
+            safeCards = listCards;
+          }
+
+          let value = "";
+
+          if (newCardName[list.id] !== undefined) {
+            value = newCardName[list.id];
+          }
+
+          return (
+            <ListContainer
+              key={list.id}
+              list={list}
+              cards={safeCards}
+              inputValue={value}
+              onOpenCard={openCard}
+              onDeleteCard={handleDeleteCard}
+              onDeleteList={handleDeleteList}
+              onAddCard={function () {
+                handleCreateCard(list.id);
               }}
-            >
-              <h3 style={{ margin: 0, fontSize: "16px" }}>
-                {list.name}
-              </h3>
+              onInputChange={function (event) {
+                const updated = {};
 
-              {/* Trash icon */}
-              <Button
-                type="text"
-                danger
-                icon={<DeleteOutlined />}
-                size="small"
-                onClick={() => handleDeleteList(list.id)}
-              />
-            </div>
-
-            {/* Cards */}
-            {(cards[list.id] || []).map((card) => (
-              <Card
-                key={card.id}
-                hoverable
-                style={{
-                  marginBottom: "10px",
-                  cursor: "pointer",
-                  backgroundColor: "#fff",
-                  borderRadius: "4px",
-                  boxShadow: "0 1px 2px rgba(0,0,0,0.2)",
-                }}
-                onClick={() => openCard(card)}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                  }}
-                >
-                  <span>{card.name}</span>
-
-                  {/* Trash icon */}
-                  <Button
-                    type="text"
-                    danger
-                    icon={<DeleteOutlined />}
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteCard(card.id);
-                    }}
-                  />
-                </div>
-              </Card>
-            ))}
-
-            {/* Add new card */}
-            <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
-              <Input
-                placeholder="New card name"
-                value={newCardName[list.id] || ""}
-                onChange={(e) =>
-                  setNewCardName({
-                    ...newCardName,
-                    [list.id]: e.target.value,
-                  })
+                for (const key in newCardName) {
+                  updated[key] = newCardName[key];
                 }
-              />
-              <Button
-                type="primary"
-                onClick={() => handleCreateCard(list.id)}
-              >
-                Add Card
-              </Button>
-            </div>
-          </div>
-        ))}
+
+                updated[list.id] = event.target.value;
+
+                setNewCardName(updated);
+              }}
+            />
+          );
+        })}
       </div>
 
-      {/* Card detail modal */}
-      {selectedCard && (
+      {selectedCard !== null && (
         <CardDetail
           card={selectedCard}
           visible={modalVisible}
-          onClose={() => setModalVisible(false)}
+          onClose={function () {
+            setModalVisible(false);
+          }}
         />
       )}
     </div>
