@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Button, Input, Checkbox, Card } from "antd";
+import { Modal } from "antd";
+
 import {
   getChecklists,
   createChecklist,
@@ -9,106 +10,118 @@ import {
   updateCheckItemState,
 } from "../api/trello";
 
-const CardDetail = ({ card, visible, onClose }) => {
-  if (!card) return null;
+import AddChecklist from "./AddChecklist";
+import ChecklistCard from "./ChecklistCard";
+
+const CardDetail = function (props) {
+  const card = props.card;
+  const visible = props.visible;
+  const onClose = props.onClose;
+
+  if (card === null) {
+    return null;
+  }
 
   const [checklists, setChecklists] = useState([]);
   const [newChecklistName, setNewChecklistName] = useState({});
   const [newCheckItemName, setNewCheckItemName] = useState({});
 
-  useEffect(() => {
-    if (card && visible) {
+  useEffect(function () {
+    if (card !== null && visible === true) {
       fetchChecklists();
     }
   }, [card, visible]);
 
-  const fetchChecklists = async () => {
+  async function fetchChecklists() {
     const data = await getChecklists(card.id);
 
-    const safeData = (data || []).map((cl) => ({
-      ...cl,
-      checkItems: (cl.checkItems || []).map((ci) => ({
-        ...ci,
-        state: ci.state || "incomplete",
-      })),
-    }));
+    let safeData = [];
+
+    if (data !== undefined && data !== null) {
+      for (let i = 0; i < data.length; i++) {
+        const cl = data[i];
+
+        let items = [];
+
+        if (cl.checkItems !== undefined) {
+          for (let j = 0; j < cl.checkItems.length; j++) {
+            const ci = cl.checkItems[j];
+
+            let stateValue = ci.state;
+
+            if (stateValue === undefined) {
+              stateValue = "incomplete";
+            }
+
+            items.push({
+              id: ci.id,
+              name: ci.name,
+              state: stateValue,
+            });
+          }
+        }
+
+        safeData.push({
+          id: cl.id,
+          name: cl.name,
+          checkItems: items,
+        });
+      }
+    }
 
     setChecklists(safeData);
-  };
+  }
 
-  const handleAddChecklist = async () => {
-    if (!newChecklistName[card.id]) return;
+  async function handleAddChecklist() {
+    const value = newChecklistName[card.id];
 
-    const created = await createChecklist(
-      card.id,
-      newChecklistName[card.id]
-    );
+    if (value === undefined) {
+      return;
+    }
 
-    setChecklists([...checklists, { ...created, checkItems: [] }]);
-    setNewChecklistName({ ...newChecklistName, [card.id]: "" });
-  };
+    if (value === "") {
+      return;
+    }
 
-  const handleDeleteChecklist = async (checklistId) => {
-    await deleteChecklist(checklistId);
-    setChecklists(checklists.filter((cl) => cl.id !== checklistId));
-  };
+    await createChecklist(card.id, value);
+    fetchChecklists();
+  }
 
-  const handleAddCheckItem = async (checklistId) => {
-    if (!newCheckItemName[checklistId]) return;
+  async function handleDeleteChecklist(id) {
+    await deleteChecklist(id);
+    fetchChecklists();
+  }
 
-    const created = await addCheckItem(
-      checklistId,
-      newCheckItemName[checklistId]
-    );
+  async function handleAddCheckItem(checklistId) {
+    const value = newCheckItemName[checklistId];
 
-    const updated = checklists.map((cl) =>
-      cl.id === checklistId
-        ? {
-            ...cl,
-            checkItems: [
-              ...(cl.checkItems || []),
-              { ...created, state: "incomplete" },
-            ],
-          }
-        : cl
-    );
+    if (value === undefined) {
+      return;
+    }
 
-    setChecklists(updated);
-    setNewCheckItemName({ ...newCheckItemName, [checklistId]: "" });
-  };
+    if (value === "") {
+      return;
+    }
 
-  const handleDeleteCheckItem = async (checklistId, checkItemId) => {
+    await addCheckItem(checklistId, value);
+    fetchChecklists();
+  }
+
+  async function handleDeleteCheckItem(checklistId, checkItemId) {
     await deleteCheckItem(checklistId, checkItemId);
+    fetchChecklists();
+  }
 
-    const updated = checklists.map((cl) =>
-      cl.id === checklistId
-        ? {
-            ...cl,
-            checkItems: (cl.checkItems || []).filter(
-              (ci) => ci.id !== checkItemId
-            ),
-          }
-        : cl
-    );
+  async function handleToggle(item, checked) {
+    let newState = "incomplete";
 
-    setChecklists(updated);
-  };
+    if (checked === true) {
+      newState = "complete";
+    }
 
-
-  const handleToggleCheckItem = async (cardId, checkItem, checked) => {
-    const newState = checked ? "complete" : "incomplete";
-
-    await updateCheckItemState(cardId, checkItem.id, newState);
-
-    const updated = checklists.map((cl) => ({
-      ...cl,
-      checkItems: (cl.checkItems || []).map((ci) =>
-        ci.id === checkItem.id ? { ...ci, state: newState } : ci
-      ),
-    }));
-
-    setChecklists(updated);
-  };
+    await updateCheckItemState(card.id, item.id, newState);
+    fetchChecklists();
+  }
 
   return (
     <Modal
@@ -118,86 +131,58 @@ const CardDetail = ({ card, visible, onClose }) => {
       footer={null}
       width={600}
     >
-      {/* Add checklist */}
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <Input
-          placeholder="Enter checklist name"
-          value={newChecklistName[card.id] || ""}
-          onChange={(e) =>
-            setNewChecklistName({
-              ...newChecklistName,
-              [card.id]: e.target.value,
-            })
+      <AddChecklist
+        value={
+          newChecklistName[card.id] !== undefined
+            ? newChecklistName[card.id]
+            : ""
+        }
+        onChange={function (event) {
+          const updated = {};
+
+          for (const key in newChecklistName) {
+            updated[key] = newChecklistName[key];
           }
-        />
-        <Button type="primary" onClick={handleAddChecklist}>
-          Add Checklist
-        </Button>
-      </div>
 
-      {checklists.map((cl) => (
-        <Card key={cl.id} size="small" style={{ marginBottom: "15px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <b>{cl.name}</b>
-            <Button danger size="small" onClick={() => handleDeleteChecklist(cl.id)}>
-              X
-            </Button>
-          </div>
+          updated[card.id] = event.target.value;
 
-          {(cl.checkItems || []).map((ci) => (
-            <div
-              key={ci.id}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginTop: "8px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <Checkbox
-                  checked={ci.state === "complete"}
-                  onChange={(e) =>
-                    handleToggleCheckItem(card.id, ci, e.target.checked)
-                  }
-                />
-                <span
-                  style={{
-                    textDecoration:
-                      ci.state === "complete" ? "line-through" : "none",
-                  }}
-                >
-                  {ci.name}
-                </span>
-              </div>
+          setNewChecklistName(updated);
+        }}
+        onAdd={handleAddChecklist}
+      />
 
-              <Button
-                danger
-                size="small"
-                onClick={() => handleDeleteCheckItem(cl.id, ci.id)}
-              >
-                X
-              </Button>
-            </div>
-          ))}
+      {checklists.map(function (cl) {
+        let value = "";
 
-          <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
-            <Input
-              placeholder="Enter item"
-              value={newCheckItemName[cl.id] || ""}
-              onChange={(e) =>
-                setNewCheckItemName({
-                  ...newCheckItemName,
-                  [cl.id]: e.target.value,
-                })
+        if (newCheckItemName[cl.id] !== undefined) {
+          value = newCheckItemName[cl.id];
+        }
+
+        return (
+          <ChecklistCard
+            key={cl.id}
+            checklist={cl}
+            inputValue={value}
+            onDeleteChecklist={handleDeleteChecklist}
+            onDeleteCheckItem={handleDeleteCheckItem}
+            onToggle={handleToggle}
+            onAddItem={function () {
+              handleAddCheckItem(cl.id);
+            }}
+            onInputChange={function (event) {
+              const updated = {};
+
+              for (const key in newCheckItemName) {
+                updated[key] = newCheckItemName[key];
               }
-            />
-            <Button type="primary" onClick={() => handleAddCheckItem(cl.id)}>
-              Add
-            </Button>
-          </div>
-        </Card>
-      ))}
+
+              updated[cl.id] = event.target.value;
+
+              setNewCheckItemName(updated);
+            }}
+          />
+        );
+      })}
     </Modal>
   );
 };
