@@ -1,52 +1,57 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Input, Button } from "antd";
 
 const Navbar = ({ onCreateBoard }) => {
+  
   const [newBoardName, setNewBoardName] = useState("");
 
+  // handle create board
   const handleAdd = () => {
     if (!newBoardName) return;
+
     onCreateBoard(newBoardName);
-    setNewBoardName("");
+    setNewBoardName(""); // reset input
   };
 
-return (
-  <div
-    style={{
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "10px 16px",
-      background: "#026AA7",
-      color: "white",
-    }}
-  >
-    <h2
+  return (
+    <div
       style={{
-        marginRight: "auto",
-        fontSize: "28px",
-        fontWeight: "500",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "10px 16px",
+        background: "#026AA7",
+        color: "white",
       }}
     >
-      Trello
-    </h2>
+      <h2
+        style={{
+          marginRight: "auto",
+          fontSize: "28px",
+          fontWeight: "500",
+        }}
+      >
+        Trello
+      </h2>
 
-    <Input
-      placeholder="New board name"
-      value={newBoardName}
-      onChange={(e) => setNewBoardName(e.target.value)}
-      style={{
-        width: 220,
-        marginRight: 8,
-        borderRadius: 4,
-      }}
-    />
+      {/* input for board name */}
+      <Input
+        placeholder="New board name"
+        value={newBoardName}
+        onChange={(e) => setNewBoardName(e.target.value)}
+        style={{
+          width: 220,
+          marginRight: 8,
+          borderRadius: 4,
+        }}
+      />
 
-    <Button type="primary" onClick={handleAdd}>
-      Add Board
-    </Button>
-  </div>
-);
+      {/* create board button */}
+      <Button type="primary" onClick={handleAdd}>
+        Add Board
+      </Button>
+    </div>
+  );
 };
 
 export default Navbar;

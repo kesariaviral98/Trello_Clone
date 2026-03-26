@@ -1,23 +1,27 @@
-import React from "react";
+
 import { Checkbox, Button } from "antd";
 
 const CheckItem = function (props) {
   let isChecked = false;
 
+  // determine checkbox state
   if (props.item.state === "complete") {
     isChecked = true;
   }
 
   let textDecoration = "none";
 
+  // apply strike-through if completed
   if (props.item.state === "complete") {
     textDecoration = "line-through";
   }
 
+  // toggle complete/incomplete state
   function handleToggle(event) {
     props.onToggle(props.item, event.target.checked);
   }
 
+  // delete this item
   function handleDelete() {
     props.onDelete(props.item.id);
   }

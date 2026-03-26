@@ -1,12 +1,14 @@
-import React from "react";
+
 import { Card, Button } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 
 const BoardCard = function (props) {
+  // open selected board
   function handleClick() {
     props.onOpen(props.id);
   }
 
+  // delete board (prevent opening on click)
   function handleDelete(event) {
     event.stopPropagation();
     props.onDelete(props.id);
@@ -36,6 +38,7 @@ const BoardCard = function (props) {
         {props.name}
       </div>
 
+      {/* delete button */}
       <Button
         type="text"
         danger

@@ -1,12 +1,14 @@
-import React from "react";
+
 import { Card, Button } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 
 const CardItem = function (props) {
+  // open card details
   function handleOpen() {
     props.onOpen(props.card);
   }
 
+  // delete card (prevent triggering open)
   function handleDelete(event) {
     event.stopPropagation();
     props.onDelete(props.card.id);
@@ -27,6 +29,7 @@ const CardItem = function (props) {
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <span>{props.card.name}</span>
 
+        {/* delete button */}
         <Button
           type="text"
           danger

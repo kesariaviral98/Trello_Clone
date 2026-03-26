@@ -1,4 +1,4 @@
-import React from "react";
+
 import ListHeader from "./ListHeader";
 import CardItem from "./CardItem";
 import AddCard from "./AddCard";
@@ -14,12 +14,14 @@ const ListContainer = function (props) {
         boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
       }}
     >
+      {/* list title + delete action */}
       <ListHeader
         id={props.list.id}
         name={props.list.name}
         onDelete={props.onDeleteList}
       />
 
+      {/* render all cards in this list */}
       {props.cards.map(function (card) {
         return (
           <CardItem
@@ -31,6 +33,7 @@ const ListContainer = function (props) {
         );
       })}
 
+      {/* add new card input */}
       <AddCard
         value={props.inputValue}
         onChange={props.onInputChange}

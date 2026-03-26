@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button, Input } from "antd";
 import { useParams } from "react-router-dom";
 
@@ -15,48 +15,61 @@ import CardDetail from "../components/CardDetail";
 import ListContainer from "../components/ListContainer";
 
 const BoardDetail = function () {
+  // get boardId from URL params
   const params = useParams();
   const boardId = params.boardId;
 
+  // state for lists and cards (cards stored as { listId: [cards] })
   const [lists, setLists] = useState([]);
   const [cards, setCards] = useState({});
+
+  // state for selected card (for modal)
   const [selectedCard, setSelectedCard] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
+
+  // input states for creating list and cards
   const [newListName, setNewListName] = useState("");
   const [newCardName, setNewCardName] = useState({});
 
+  // fetch lists and cards whenever boardId changes
   useEffect(function () {
     fetchListsAndCards();
   }, [boardId]);
 
+  // fetch all lists and their respective cards
   async function fetchListsAndCards() {
     const fetchedLists = await getLists(boardId);
     setLists(fetchedLists);
 
     const allCards = {};
 
+    // loop through each list and fetch its cards
     for (let i = 0; i < fetchedLists.length; i = i + 1) {
       const list = fetchedLists[i];
       const listCards = await getCards(list.id);
       allCards[list.id] = listCards;
     }
 
+    // store cards grouped by listId
     setCards(allCards);
   }
 
+  // create a new list
   async function handleCreateList() {
     if (newListName === "") {
       return;
     }
 
     await createList(boardId, newListName);
-    setNewListName("");
-    fetchListsAndCards();
+    setNewListName(""); // reset input
+    fetchListsAndCards(); // refresh UI
   }
 
+  // create a new card inside a specific list
   async function handleCreateCard(listId) {
     const value = newCardName[listId];
 
+    // basic validations
     if (value === undefined) {
       return;
     }
@@ -65,30 +78,35 @@ const BoardDetail = function () {
       return;
     }
 
+    // copy existing state (avoid direct mutation)
     const updated = {};
 
     for (const key in newCardName) {
       updated[key] = newCardName[key];
     }
 
+    // clear input for this list
     updated[listId] = "";
 
     setNewCardName(updated);
 
     await createCard(listId, value);
-    fetchListsAndCards();
+    fetchListsAndCards(); // refresh cards
   }
 
+  // delete list and refresh
   async function handleDeleteList(listId) {
     await deleteList(listId);
     fetchListsAndCards();
   }
 
+  // delete card and refresh
   async function handleDeleteCard(cardId) {
     await deleteCard(cardId);
     fetchListsAndCards();
   }
 
+  // open card detail modal
   function openCard(card) {
     setSelectedCard(card);
     setModalVisible(true);
@@ -108,6 +126,7 @@ const BoardDetail = function () {
         Board Details
       </h2>
 
+      {/* input for creating new list */}
       <div style={{ display: "flex", gap: "10px", marginBottom: "30px" }}>
         <Input
           placeholder="New list name"
@@ -123,6 +142,7 @@ const BoardDetail = function () {
         </Button>
       </div>
 
+      {/* lists container */}
       <div
         style={{
           display: "flex",
@@ -133,13 +153,16 @@ const BoardDetail = function () {
         }}
       >
         {lists.map(function (list) {
+          // get cards for this list
           let listCards = cards[list.id];
           let safeCards = [];
 
+          // fallback to empty array if undefined
           if (listCards !== undefined) {
             safeCards = listCards;
           }
 
+          // get input value for this list
           let value = "";
 
           if (newCardName[list.id] !== undefined) {
@@ -159,12 +182,14 @@ const BoardDetail = function () {
                 handleCreateCard(list.id);
               }}
               onInputChange={function (event) {
+                // copy existing state
                 const updated = {};
 
                 for (const key in newCardName) {
                   updated[key] = newCardName[key];
                 }
 
+                // update input for this list
                 updated[list.id] = event.target.value;
 
                 setNewCardName(updated);
@@ -174,6 +199,7 @@ const BoardDetail = function () {
         })}
       </div>
 
+      {/* card detail modal */}
       {selectedCard !== null && (
         <CardDetail
           card={selectedCard}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Modal } from "antd";
 
 import {
@@ -18,6 +18,7 @@ const CardDetail = function (props) {
   const visible = props.visible;
   const onClose = props.onClose;
 
+  // don't render if no card selected
   if (card === null) {
     return null;
   }
@@ -26,6 +27,7 @@ const CardDetail = function (props) {
   const [newChecklistName, setNewChecklistName] = useState({});
   const [newCheckItemName, setNewCheckItemName] = useState({});
 
+  // fetch data only when modal opens for a card
   useEffect(function () {
     if (card !== null && visible === true) {
       fetchChecklists();
@@ -37,6 +39,7 @@ const CardDetail = function (props) {
 
     let safeData = [];
 
+    // normalize API response (avoid undefined issues)
     if (data !== undefined && data !== null) {
       for (let i = 0; i < data.length; i++) {
         const cl = data[i];
@@ -75,16 +78,12 @@ const CardDetail = function (props) {
   async function handleAddChecklist() {
     const value = newChecklistName[card.id];
 
-    if (value === undefined) {
-      return;
-    }
-
-    if (value === "") {
+    if (value === undefined || value === "") {
       return;
     }
 
     await createChecklist(card.id, value);
-    fetchChecklists();
+    fetchChecklists(); // refresh after change
   }
 
   async function handleDeleteChecklist(id) {
@@ -95,11 +94,7 @@ const CardDetail = function (props) {
   async function handleAddCheckItem(checklistId) {
     const value = newCheckItemName[checklistId];
 
-    if (value === undefined) {
-      return;
-    }
-
-    if (value === "") {
+    if (value === undefined || value === "") {
       return;
     }
 
@@ -113,11 +108,7 @@ const CardDetail = function (props) {
   }
 
   async function handleToggle(item, checked) {
-    let newState = "incomplete";
-
-    if (checked === true) {
-      newState = "complete";
-    }
+    const newState = checked === true ? "complete" : "incomplete";
 
     await updateCheckItemState(card.id, item.id, newState);
     fetchChecklists();
@@ -138,6 +129,7 @@ const CardDetail = function (props) {
             : ""
         }
         onChange={function (event) {
+          // copy state to avoid mutation
           const updated = {};
 
           for (const key in newChecklistName) {
@@ -145,7 +137,6 @@ const CardDetail = function (props) {
           }
 
           updated[card.id] = event.target.value;
-
           setNewChecklistName(updated);
         }}
         onAdd={handleAddChecklist}
@@ -170,6 +161,7 @@ const CardDetail = function (props) {
               handleAddCheckItem(cl.id);
             }}
             onInputChange={function (event) {
+              // copy state to avoid mutation
               const updated = {};
 
               for (const key in newCheckItemName) {
@@ -177,7 +169,6 @@ const CardDetail = function (props) {
               }
 
               updated[cl.id] = event.target.value;
-
               setNewCheckItemName(updated);
             }}
           />

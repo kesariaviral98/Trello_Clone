@@ -1,4 +1,4 @@
-import React from "react";
+
 import { Card, Button } from "antd";
 import CheckItem from "./CheckItem";
 import AddCheckItem from "./AddCheckItem";
@@ -6,6 +6,7 @@ import AddCheckItem from "./AddCheckItem";
 const ChecklistCard = function (props) {
   let items = [];
 
+  // ensure checkItems is defined
   if (props.checklist.checkItems !== undefined) {
     items = props.checklist.checkItems;
   }
@@ -15,6 +16,7 @@ const ChecklistCard = function (props) {
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <b>{props.checklist.name}</b>
 
+        {/* delete checklist */}
         <Button
           danger
           size="small"
@@ -26,6 +28,7 @@ const ChecklistCard = function (props) {
         </Button>
       </div>
 
+      {/* render all check items */}
       {items.map(function (ci) {
         return (
           <CheckItem
@@ -39,6 +42,7 @@ const ChecklistCard = function (props) {
         );
       })}
 
+      {/* add new check item */}
       <AddCheckItem
         value={props.inputValue}
         onChange={props.onInputChange}

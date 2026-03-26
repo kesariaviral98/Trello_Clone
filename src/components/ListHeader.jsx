@@ -1,8 +1,9 @@
-import React from "react";
+
 import { Button } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 
 const ListHeader = function (props) {
+  // trigger delete for this list
   function handleDelete() {
     props.onDelete(props.id);
   }
@@ -20,6 +21,7 @@ const ListHeader = function (props) {
         {props.name}
       </h3>
 
+      {/* delete list button */}
       <Button
         type="text"
         danger

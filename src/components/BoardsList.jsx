@@ -1,4 +1,4 @@
-import React from "react";
+
 import BoardCard from "./BoardCard";
 
 const BoardsList = function (props) {
