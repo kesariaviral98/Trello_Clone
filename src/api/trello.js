@@ -1,189 +1,133 @@
-import axios from "axios";
-
-import config from "../config";
-
-const BASE_URL = config.BASE_URL;
-const API_KEY = config.API_KEY;
-const TOKEN = config.TOKEN;
+import api from "./api";
 
 
+// Get all boards of logged-in user
 export const getBoards = async () => {
-  const response = await axios.get(
-    `${BASE_URL}/members/me/boards?key=${API_KEY}&token=${TOKEN}`
-  );
-  return response.data;
+  const res = await api.get("/members/me/boards");
+  return res.data;
 };
 
-export const getLists = async (boardId) => {
-  const response = await axios.get(
-    `https://api.trello.com/1/boards/${boardId}/lists`,
-    {
-      params: {
-        key: API_KEY,
-        token: TOKEN
-      }
-    }
-  );
-
-  return response.data;
-};
-
-export const getCards = async (listId) => {
-  const response = await axios.get(
-    `https://api.trello.com/1/lists/${listId}/cards`,
-    {
-      params: {
-        key: API_KEY,
-        token: TOKEN,
-      },
-    }
-  );
-
-  return response.data;
-};
-
-export const createCard = async (listId, cardName) => {
-  const response = await axios.post(
-    `https://api.trello.com/1/cards`,
-    null,
-    {
-      params: {
-        idList: listId,
-        name: cardName,
-        key: API_KEY,
-        token: TOKEN,
-      },
-    }
-  );
-
-  return response.data;
-};
-
-export const deleteCard = async (cardId) => {
-  await axios.delete(
-    `https://api.trello.com/1/cards/${cardId}`,
-    {
-      params: {
-        key: API_KEY,
-        token: TOKEN
-      }
-    }
-  );
-};
-
-export const createList = async (boardId, listName) => {
-  const response = await axios.post(
-    `https://api.trello.com/1/lists`,
-    null,
-    {
-      params: {
-        name: listName,
-        idBoard: boardId,
-        key: API_KEY,
-        token: TOKEN,
-      },
-    }
-  );
-
-  return response.data;
-};
-
-export const archiveList = async (listId) => {
-  const response = await axios.put(
-    `https://api.trello.com/1/lists/${listId}/closed`,
-    null,
-    {
-      params: {
-        value: true,
-        key: API_KEY,
-        token: TOKEN,
-      },
-    }
-  );
-  return response.data;
-};
-
-export const getChecklists = async (cardId) => {
-  const response = await axios.get(
-    `https://api.trello.com/1/cards/${cardId}/checklists`,
-    { params: { key: API_KEY, token: TOKEN } }
-  );
-  return response.data;
-};
-
-export const createChecklist = async (cardId, name) => {
-  const response = await axios.post(
-    `https://api.trello.com/1/checklists`,
-    null,
-    { params: { idCard: cardId, name, key: API_KEY, token: TOKEN } }
-  );
-  return response.data;
-};
-
-export const deleteChecklist = async (checklistId) => {
-  await axios.delete(
-    `https://api.trello.com/1/checklists/${checklistId}`,
-    { params: { key: API_KEY, token: TOKEN } }
-  );
-};
-
-export const addCheckItem = async (checklistId, name) => {
-  const response = await axios.post(
-    `https://api.trello.com/1/checklists/${checklistId}/checkItems`,
-    null,
-    { params: { name, key: API_KEY, token: TOKEN } }
-  );
-  return response.data;
-};
-
-export const deleteCheckItem = async (checklistId, checkItemId) => {
-  await axios.delete(
-    `https://api.trello.com/1/checklists/${checklistId}/checkItems/${checkItemId}`,
-    { params: { key: API_KEY, token: TOKEN } }
-  );
-};
-
-export const updateCheckItemState = async (cardId, checkItemId, state) => {
-  await axios.put(
-    `${BASE_URL}/cards/${cardId}/checkItem/${checkItemId}`,
-    null,
-    {
-      params: {
-        state: state,
-        key: API_KEY,
-        token: TOKEN,
-      },
-    }
-  );
-};
-
-export const deleteList = async (listId) => {
-  const response = await axios.put(
-    `https://api.trello.com/1/lists/${listId}/closed`,
-    null,
-    {
-      params: {
-        value: true,
-        key: API_KEY,
-        token: TOKEN,
-      },
-    }
-  );
-  return response.data;
-};
-
-export const createBoard = async (boardName) => {
-  const response = await axios.post(`${BASE_URL}/boards/`, null, {
-    params: { name: boardName, key: API_KEY, token: TOKEN },
+// Create new board
+export const createBoard = async (name) => {
+  const res = await api.post("/boards/", null, {
+    params: { name },
   });
-  return response.data;
+  return res.data;
 };
 
+// Delete board
 export const deleteBoard = async (boardId) => {
-  await axios.delete(`${BASE_URL}/boards/${boardId}`, {
+  await api.delete(`/boards/${boardId}`);
+};
+
+
+
+// Get lists of a board
+export const getLists = async (boardId) => {
+  const res = await api.get(`/boards/${boardId}/lists`);
+  return res.data;
+};
+
+// Create new list
+export const createList = async (boardId, name) => {
+  const res = await api.post("/lists", null, {
     params: {
-      key: API_KEY,
-      token: TOKEN,
+      idBoard: boardId,
+      name,
     },
   });
+  return res.data;
+};
+
+// Archive list (Trello me delete = archive)
+export const archiveList = async (listId) => {
+  const res = await api.put(`/lists/${listId}/closed`, null, {
+    params: { value: true },
+  });
+  return res.data;
+};
+
+// Alias
+export const deleteList = archiveList;
+
+
+
+// Get cards of a list
+export const getCards = async (listId) => {
+  const res = await api.get(`/lists/${listId}/cards`);
+  return res.data;
+};
+
+// Create card
+export const createCard = async (listId, name) => {
+  const res = await api.post("/cards", null, {
+    params: {
+      idList: listId,
+      name,
+    },
+  });
+  return res.data;
+};
+
+// Delete card
+export const deleteCard = async (cardId) => {
+  await api.delete(`/cards/${cardId}`);
+};
+
+
+
+// Get all checklists of a card
+export const getChecklists = async (cardId) => {
+  const res = await api.get(`/cards/${cardId}/checklists`);
+  return res.data;
+};
+
+// Create checklist
+export const createChecklist = async (cardId, name) => {
+  const res = await api.post("/checklists", null, {
+    params: {
+      idCard: cardId,
+      name,
+    },
+  });
+  return res.data;
+};
+
+// Delete checklist
+export const deleteChecklist = async (checklistId) => {
+  await api.delete(`/checklists/${checklistId}`);
+};
+
+
+
+// Add item to checklist
+export const addCheckItem = async (checklistId, name) => {
+  const res = await api.post(
+    `/checklists/${checklistId}/checkItems`,
+    null,
+    { params: { name } }
+  );
+  return res.data;
+};
+
+// Delete checklist item
+export const deleteCheckItem = async (checklistId, checkItemId) => {
+  await api.delete(
+    `/checklists/${checklistId}/checkItems/${checkItemId}`
+  );
+};
+
+// Update checkbox state (complete / incomplete)
+export const updateCheckItemState = async (
+  cardId,
+  checkItemId,
+  state
+) => {
+  await api.put(
+    `/cards/${cardId}/checkItem/${checkItemId}`,
+    null,
+    {
+      params: { state }, // "complete" or "incomplete"
+    }
+  );
 };
