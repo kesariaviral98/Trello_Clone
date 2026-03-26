@@ -5,26 +5,25 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import BoardsList from "../components/BoardsList";
 
-import img1 from "../assets/img1.jpg";
-import img2 from "../assets/img2.jpg";
-import img3 from "../assets/img3.jpg";
-import img4 from "../assets/img4.jpg";
-
-const boardImages = [img1, img2, img3, img4];
+// import images from centralized constants file
+import { BOARD_IMAGES } from "../constants/images";
 
 const Boards = function () {
   const [boards, setBoards] = useState([]);
   const navigate = useNavigate();
 
+  // fetch boards on component mount
   useEffect(function () {
     fetchBoards();
   }, []);
 
+  // get all boards from API and update state
   async function fetchBoards() {
     const data = await getBoards();
     setBoards(data);
   }
 
+  // create a new board and refresh list
   async function handleCreateBoard(name) {
     if (name === "") {
       return;
@@ -34,11 +33,13 @@ const Boards = function () {
     fetchBoards();
   }
 
+  // delete board and refresh list
   async function handleDeleteBoard(id) {
     await deleteBoard(id);
     fetchBoards();
   }
 
+  // navigate to selected board
   function handleOpenBoard(id) {
     navigate("/boards/" + id);
   }
@@ -56,7 +57,7 @@ const Boards = function () {
       >
         <BoardsList
           boards={boards}
-          images={boardImages}
+          images={BOARD_IMAGES} // use centralized images
           onOpen={handleOpenBoard}
           onDelete={handleDeleteBoard}
         />
