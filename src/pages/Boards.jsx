@@ -14,10 +14,15 @@ const Boards = function () {
 
   // fetch boards on component mount
   useEffect(function () {
-    fetchBoards();
+    async function load() {
+      const data = await getBoards();
+      setBoards(data); // update state after fetch
+    }
+
+    load();
   }, []);
 
-  // get all boards from API and update state
+  // reused after create/delete actions
   async function fetchBoards() {
     const data = await getBoards();
     setBoards(data);

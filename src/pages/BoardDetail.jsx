@@ -33,24 +33,39 @@ const BoardDetail = function () {
 
   // fetch lists and cards whenever boardId changes
   useEffect(function () {
-    fetchListsAndCards();
+    async function load() {
+      const fetchedLists = await getLists(boardId);
+      setLists(fetchedLists);
+
+      const allCards = {};
+
+      // fetch cards for each list
+      for (let i = 0; i < fetchedLists.length; i = i++) {
+        const list = fetchedLists[i];
+        const listCards = await getCards(list.id);
+        allCards[list.id] = listCards;
+      }
+
+      // store cards grouped by listId
+      setCards(allCards);
+    }
+
+    load();
   }, [boardId]);
 
-  // fetch all lists and their respective cards
+  // reused after create/delete/update actions
   async function fetchListsAndCards() {
     const fetchedLists = await getLists(boardId);
     setLists(fetchedLists);
 
     const allCards = {};
 
-    // loop through each list and fetch its cards
-    for (let i = 0; i < fetchedLists.length; i = i + 1) {
+    for (let i = 0; i < fetchedLists.length; i = i++) {
       const list = fetchedLists[i];
       const listCards = await getCards(list.id);
       allCards[list.id] = listCards;
     }
 
-    // store cards grouped by listId
     setCards(allCards);
   }
 
@@ -69,7 +84,6 @@ const BoardDetail = function () {
   async function handleCreateCard(listId) {
     const value = newCardName[listId];
 
-    // basic validations
     if (value === undefined) {
       return;
     }
@@ -78,7 +92,7 @@ const BoardDetail = function () {
       return;
     }
 
-    // copy existing state (avoid direct mutation)
+    // copy state to avoid mutation
     const updated = {};
 
     for (const key in newCardName) {
@@ -153,16 +167,15 @@ const BoardDetail = function () {
         }}
       >
         {lists.map(function (list) {
-          // get cards for this list
+          // fallback to empty array if cards not loaded yet
           let listCards = cards[list.id];
           let safeCards = [];
 
-          // fallback to empty array if undefined
           if (listCards !== undefined) {
             safeCards = listCards;
           }
 
-          // get input value for this list
+          // input value for this list
           let value = "";
 
           if (newCardName[list.id] !== undefined) {
@@ -182,14 +195,13 @@ const BoardDetail = function () {
                 handleCreateCard(list.id);
               }}
               onInputChange={function (event) {
-                // copy existing state
+                // copy state to avoid mutation
                 const updated = {};
 
                 for (const key in newCardName) {
                   updated[key] = newCardName[key];
                 }
 
-                // update input for this list
                 updated[list.id] = event.target.value;
 
                 setNewCardName(updated);

@@ -14,32 +14,78 @@ import AddChecklist from "./AddChecklist";
 import ChecklistCard from "./ChecklistCard";
 
 const CardDetail = function (props) {
+  const [checklists, setChecklists] = useState([]);
+  const [newChecklistName, setNewChecklistName] = useState({});
+  const [newCheckItemName, setNewCheckItemName] = useState({});
+
   const card = props.card;
   const visible = props.visible;
   const onClose = props.onClose;
+
+  // fetch checklists when modal opens for a card
+  useEffect(
+    function () {
+      async function fetchData() {
+        if (card !== null && visible === true) {
+          const data = await getChecklists(card.id);
+
+          let safeData = [];
+
+          // normalize API response
+          if (data !== undefined && data !== null) {
+            for (let i = 0; i < data.length; i++) {
+              const cl = data[i];
+
+              let items = [];
+
+              if (cl.checkItems !== undefined) {
+                for (let j = 0; j < cl.checkItems.length; j++) {
+                  const ci = cl.checkItems[j];
+
+                  let stateValue = ci.state;
+
+                  if (stateValue === undefined) {
+                    stateValue = "incomplete";
+                  }
+
+                  items.push({
+                    id: ci.id,
+                    name: ci.name,
+                    state: stateValue,
+                  });
+                }
+              }
+
+              safeData.push({
+                id: cl.id,
+                name: cl.name,
+                checkItems: items,
+              });
+            }
+          }
+
+          setChecklists(safeData);
+        }
+      }
+
+      fetchData();
+    },
+    [card, visible],
+  );
 
   // don't render if no card selected
   if (card === null) {
     return null;
   }
 
-  const [checklists, setChecklists] = useState([]);
-  const [newChecklistName, setNewChecklistName] = useState({});
-  const [newCheckItemName, setNewCheckItemName] = useState({});
-
-  // fetch data only when modal opens for a card
-  useEffect(function () {
-    if (card !== null && visible === true) {
-      fetchChecklists();
-    }
-  }, [card, visible]);
-
+  // reused after create/delete/update actions
   async function fetchChecklists() {
+    if (card === null) return;
+
     const data = await getChecklists(card.id);
 
     let safeData = [];
 
-    // normalize API response (avoid undefined issues)
     if (data !== undefined && data !== null) {
       for (let i = 0; i < data.length; i++) {
         const cl = data[i];
@@ -83,7 +129,7 @@ const CardDetail = function (props) {
     }
 
     await createChecklist(card.id, value);
-    fetchChecklists(); // refresh after change
+    fetchChecklists();
   }
 
   async function handleDeleteChecklist(id) {
@@ -108,7 +154,13 @@ const CardDetail = function (props) {
   }
 
   async function handleToggle(item, checked) {
-    const newState = checked === true ? "complete" : "incomplete";
+    let newState;
+
+    if (checked === true) {
+      newState = "complete";
+    } else {
+      newState = "incomplete";
+    }
 
     await updateCheckItemState(card.id, item.id, newState);
     fetchChecklists();
