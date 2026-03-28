@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Modal } from "antd";
+import { useState, useEffect } from 'react';
+import { Modal } from 'antd';
 
 import {
   getChecklists,
@@ -8,10 +8,10 @@ import {
   addCheckItem,
   deleteCheckItem,
   updateCheckItemState,
-} from "../api/trello";
+} from '../api/trello';
 
-import AddChecklist from "./AddChecklist";
-import ChecklistCard from "./ChecklistCard";
+import AddChecklist from './AddChecklist';
+import ChecklistCard from './ChecklistCard';
 
 const CardDetail = function (props) {
   const [checklists, setChecklists] = useState([]);
@@ -29,14 +29,14 @@ const CardDetail = function (props) {
         if (card !== null && visible === true) {
           const data = await getChecklists(card.id);
 
-          let safeData = [];
+          const safeData = [];
 
           // normalize API response
           if (data !== undefined && data !== null) {
             for (let i = 0; i < data.length; i++) {
               const cl = data[i];
 
-              let items = [];
+              const items = [];
 
               if (cl.checkItems !== undefined) {
                 for (let j = 0; j < cl.checkItems.length; j++) {
@@ -45,7 +45,7 @@ const CardDetail = function (props) {
                   let stateValue = ci.state;
 
                   if (stateValue === undefined) {
-                    stateValue = "incomplete";
+                    stateValue = 'incomplete';
                   }
 
                   items.push({
@@ -80,17 +80,17 @@ const CardDetail = function (props) {
 
   // reused after create/delete/update actions
   async function fetchChecklists() {
-    if (card === null) return;
+    if (card === null) {return;}
 
     const data = await getChecklists(card.id);
 
-    let safeData = [];
+    const safeData = [];
 
     if (data !== undefined && data !== null) {
       for (let i = 0; i < data.length; i++) {
         const cl = data[i];
 
-        let items = [];
+        const items = [];
 
         if (cl.checkItems !== undefined) {
           for (let j = 0; j < cl.checkItems.length; j++) {
@@ -99,7 +99,7 @@ const CardDetail = function (props) {
             let stateValue = ci.state;
 
             if (stateValue === undefined) {
-              stateValue = "incomplete";
+              stateValue = 'incomplete';
             }
 
             items.push({
@@ -124,7 +124,7 @@ const CardDetail = function (props) {
   async function handleAddChecklist() {
     const value = newChecklistName[card.id];
 
-    if (value === undefined || value === "") {
+    if (value === undefined || value === '') {
       return;
     }
 
@@ -140,7 +140,7 @@ const CardDetail = function (props) {
   async function handleAddCheckItem(checklistId) {
     const value = newCheckItemName[checklistId];
 
-    if (value === undefined || value === "") {
+    if (value === undefined || value === '') {
       return;
     }
 
@@ -157,9 +157,9 @@ const CardDetail = function (props) {
     let newState;
 
     if (checked === true) {
-      newState = "complete";
+      newState = 'complete';
     } else {
-      newState = "incomplete";
+      newState = 'incomplete';
     }
 
     await updateCheckItemState(card.id, item.id, newState);
@@ -178,7 +178,7 @@ const CardDetail = function (props) {
         value={
           newChecklistName[card.id] !== undefined
             ? newChecklistName[card.id]
-            : ""
+            : ''
         }
         onChange={function (event) {
           // copy state to avoid mutation
@@ -195,7 +195,7 @@ const CardDetail = function (props) {
       />
 
       {checklists.map(function (cl) {
-        let value = "";
+        let value = '';
 
         if (newCheckItemName[cl.id] !== undefined) {
           value = newCheckItemName[cl.id];

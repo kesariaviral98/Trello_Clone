@@ -1,11 +1,11 @@
 
-import BoardCard from "./BoardCard";
+import BoardCard from './BoardCard';
 
 const BoardsList = function (props) {
   return (
-    <div style={{ display: "flex", gap: "20px", flexWrap: "wrap" }}>
+    <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap' }}>
       {props.boards.map(function (board, index) {
-        let image = props.images[index % props.images.length];
+        const image = props.images[index % props.images.length];
 
         return (
           <BoardCard

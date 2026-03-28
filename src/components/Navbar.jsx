@@ -1,34 +1,34 @@
-import { useState } from "react";
-import { Input, Button } from "antd";
+import { useState } from 'react';
+import { Input, Button } from 'antd';
 
 const Navbar = ({ onCreateBoard }) => {
-  
-  const [newBoardName, setNewBoardName] = useState("");
+
+  const [newBoardName, setNewBoardName] = useState('');
 
   // handle create board
   const handleAdd = () => {
-    if (!newBoardName) return;
+    if (!newBoardName) {return;}
 
     onCreateBoard(newBoardName);
-    setNewBoardName(""); // reset input
+    setNewBoardName(''); // reset input
   };
 
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "10px 16px",
-        background: "#026AA7",
-        color: "white",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '10px 16px',
+        background: '#026AA7',
+        color: 'white',
       }}
     >
       <h2
         style={{
-          marginRight: "auto",
-          fontSize: "28px",
-          fontWeight: "500",
+          marginRight: 'auto',
+          fontSize: '28px',
+          fontWeight: '500',
         }}
       >
         Trello

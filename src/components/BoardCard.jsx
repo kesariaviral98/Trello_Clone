@@ -1,6 +1,6 @@
 
-import { Card, Button } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
+import { Card, Button } from 'antd';
+import { DeleteOutlined } from '@ant-design/icons';
 
 const BoardCard = function (props) {
   // open selected board
@@ -19,8 +19,8 @@ const BoardCard = function (props) {
       hoverable
       style={{
         width: 260,
-        cursor: "pointer",
-        position: "relative",
+        cursor: 'pointer',
+        position: 'relative',
       }}
       cover={
         <img
@@ -28,13 +28,13 @@ const BoardCard = function (props) {
           src={props.image}
           style={{
             height: 140,
-            objectFit: "cover",
+            objectFit: 'cover',
           }}
         />
       }
       onClick={handleClick}
     >
-      <div style={{ fontWeight: "500", fontSize: "16px" }}>
+      <div style={{ fontWeight: '500', fontSize: '16px' }}>
         {props.name}
       </div>
 
@@ -45,10 +45,10 @@ const BoardCard = function (props) {
         icon={<DeleteOutlined />}
         size="small"
         style={{
-          position: "absolute",
+          position: 'absolute',
           top: 5,
           right: 5,
-          background: "rgba(255,255,255,0.7)",
+          background: 'rgba(255,255,255,0.7)',
         }}
         onClick={handleDelete}
       />

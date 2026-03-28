@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
-import { Button, Input } from "antd";
-import { useParams } from "react-router-dom";
+import { useState, useEffect } from 'react';
+import { Button, Input } from 'antd';
+import { useParams } from 'react-router-dom';
 
 import {
   getLists,
@@ -9,10 +9,10 @@ import {
   createCard,
   deleteList,
   deleteCard,
-} from "../api/trello";
+} from '../api/trello';
 
-import CardDetail from "../components/CardDetail";
-import ListContainer from "../components/ListContainer";
+import CardDetail from '../components/CardDetail';
+import ListContainer from '../components/ListContainer';
 
 const BoardDetail = function () {
   const params = useParams();
@@ -23,7 +23,7 @@ const BoardDetail = function () {
   const [selectedCard, setSelectedCard] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  const [newListName, setNewListName] = useState("");
+  const [newListName, setNewListName] = useState('');
   const [newCardName, setNewCardName] = useState({});
 
   useEffect(
@@ -50,12 +50,12 @@ const BoardDetail = function () {
   );
 
   async function handleCreateList() {
-    if (newListName === "") {
+    if (newListName === '') {
       return;
     }
 
     await createList(boardId, newListName);
-    setNewListName("");
+    setNewListName('');
 
     const fetchedLists = await getLists(boardId);
     setLists(fetchedLists);
@@ -76,7 +76,7 @@ const BoardDetail = function () {
       return;
     }
 
-    if (value === "") {
+    if (value === '') {
       return;
     }
 
@@ -84,7 +84,7 @@ const BoardDetail = function () {
     for (const key in newCardName) {
       updated[key] = newCardName[key];
     }
-    updated[listId] = "";
+    updated[listId] = '';
     setNewCardName(updated);
 
     await createCard(listId, value);
@@ -139,23 +139,23 @@ const BoardDetail = function () {
   return (
     <div
       style={{
-        padding: "20px",
-        minHeight: "100vh",
-        background: "url('../src/assets/img.jpg')",
-        backgroundSize: "cover",
-        backgroundRepeat: "no-repeat",
+        padding: '20px',
+        minHeight: '100vh',
+        background: 'url(\'../src/assets/img.jpg\')',
+        backgroundSize: 'cover',
+        backgroundRepeat: 'no-repeat',
       }}
     >
-      <h2 style={{ color: "#fff", marginBottom: "20px" }}>Board Details</h2>
+      <h2 style={{ color: '#fff', marginBottom: '20px' }}>Board Details</h2>
 
-      <div style={{ display: "flex", gap: "10px", marginBottom: "30px" }}>
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '30px' }}>
         <Input
           placeholder="New list name"
           value={newListName}
           onChange={function (event) {
             setNewListName(event.target.value);
           }}
-          style={{ width: "250px" }}
+          style={{ width: '250px' }}
         />
 
         <Button type="primary" onClick={handleCreateList}>
@@ -165,11 +165,11 @@ const BoardDetail = function () {
 
       <div
         style={{
-          display: "flex",
-          gap: "20px",
-          alignItems: "flex-start",
-          overflowX: "auto",
-          paddingBottom: "20px",
+          display: 'flex',
+          gap: '20px',
+          alignItems: 'flex-start',
+          overflowX: 'auto',
+          paddingBottom: '20px',
         }}
       >
         {lists.map(function (list) {
@@ -179,7 +179,7 @@ const BoardDetail = function () {
             safeCards = cards[list.id];
           }
 
-          let value = "";
+          let value = '';
 
           if (newCardName[list.id] !== undefined) {
             value = newCardName[list.id];

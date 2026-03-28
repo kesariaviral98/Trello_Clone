@@ -1,19 +1,19 @@
 
-import { Checkbox, Button } from "antd";
+import { Checkbox, Button } from 'antd';
 
 const CheckItem = function (props) {
   let isChecked = false;
 
   // determine checkbox state
-  if (props.item.state === "complete") {
+  if (props.item.state === 'complete') {
     isChecked = true;
   }
 
-  let textDecoration = "none";
+  let textDecoration = 'none';
 
   // apply strike-through if completed
-  if (props.item.state === "complete") {
-    textDecoration = "line-through";
+  if (props.item.state === 'complete') {
+    textDecoration = 'line-through';
   }
 
   // toggle complete/incomplete state
@@ -29,13 +29,13 @@ const CheckItem = function (props) {
   return (
     <div
       style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginTop: "8px",
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: '8px',
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <Checkbox checked={isChecked} onChange={handleToggle} />
         <span style={{ textDecoration: textDecoration }}>
           {props.item.name}

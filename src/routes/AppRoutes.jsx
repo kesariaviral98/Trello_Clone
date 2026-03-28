@@ -1,6 +1,6 @@
-import { Routes, Route } from "react-router-dom";
-import Boards from "../pages/Boards";
-import BoardDetail from "../pages/BoardDetail";
+import { Routes, Route } from 'react-router-dom';
+import Boards from '../pages/Boards';
+import BoardDetail from '../pages/BoardDetail';
 
 function AppRoutes() {
   return (

@@ -1,17 +1,17 @@
 
-import ListHeader from "./ListHeader";
-import CardItem from "./CardItem";
-import AddCard from "./AddCard";
+import ListHeader from './ListHeader';
+import CardItem from './CardItem';
+import AddCard from './AddCard';
 
 const ListContainer = function (props) {
   return (
     <div
       style={{
-        minWidth: "300px",
-        backgroundColor: "#ebecf0",
-        borderRadius: "6px",
-        padding: "10px",
-        boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+        minWidth: '300px',
+        backgroundColor: '#ebecf0',
+        borderRadius: '6px',
+        padding: '10px',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
       }}
     >
       {/* list title + delete action */}

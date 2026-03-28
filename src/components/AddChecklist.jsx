@@ -1,9 +1,9 @@
 
-import { Input, Button } from "antd";
+import { Input, Button } from 'antd';
 
 const AddChecklist = function (props) {
   return (
-    <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+    <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
       {/* input for checklist name */}
       <Input
         placeholder="Enter checklist name"

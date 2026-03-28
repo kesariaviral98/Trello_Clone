@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
-import { getBoards, createBoard, deleteBoard } from "../api/trello";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from 'react';
+import { getBoards, createBoard, deleteBoard } from '../api/trello';
+import { useNavigate } from 'react-router-dom';
 
-import Navbar from "../components/Navbar";
-import BoardsList from "../components/BoardsList";
+import Navbar from '../components/Navbar';
+import BoardsList from '../components/BoardsList';
 
 // import images from centralized constants file
-import { BOARD_IMAGES } from "../constants/images";
+import { BOARD_IMAGES } from '../constants/images';
 
 const Boards = function () {
   const [boards, setBoards] = useState([]);
@@ -30,7 +30,7 @@ const Boards = function () {
 
   // create a new board and refresh list
   async function handleCreateBoard(name) {
-    if (name === "") {
+    if (name === '') {
       return;
     }
 
@@ -46,7 +46,7 @@ const Boards = function () {
 
   // navigate to selected board
   function handleOpenBoard(id) {
-    navigate("/boards/" + id);
+    navigate('/boards/' + id);
   }
 
   return (
@@ -55,9 +55,9 @@ const Boards = function () {
 
       <div
         style={{
-          padding: "20px",
-          minHeight: "100vh",
-          background: "#F4F5F7",
+          padding: '20px',
+          minHeight: '100vh',
+          background: '#F4F5F7',
         }}
       >
         <BoardsList

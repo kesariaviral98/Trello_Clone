@@ -1,15 +1,15 @@
-import api from "./api";
+import api from './api';
 
 
 // Get all boards of logged-in user
 export const getBoards = async () => {
-  const res = await api.get("/members/me/boards");
+  const res = await api.get('/members/me/boards');
   return res.data;
 };
 
 // Create new board
 export const createBoard = async (name) => {
-  const res = await api.post("/boards/", null, {
+  const res = await api.post('/boards/', null, {
     params: { name },
   });
   return res.data;
@@ -30,7 +30,7 @@ export const getLists = async (boardId) => {
 
 // Create new list
 export const createList = async (boardId, name) => {
-  const res = await api.post("/lists", null, {
+  const res = await api.post('/lists', null, {
     params: {
       idBoard: boardId,
       name,
@@ -60,7 +60,7 @@ export const getCards = async (listId) => {
 
 // Create card
 export const createCard = async (listId, name) => {
-  const res = await api.post("/cards", null, {
+  const res = await api.post('/cards', null, {
     params: {
       idList: listId,
       name,
@@ -84,7 +84,7 @@ export const getChecklists = async (cardId) => {
 
 // Create checklist
 export const createChecklist = async (cardId, name) => {
-  const res = await api.post("/checklists", null, {
+  const res = await api.post('/checklists', null, {
     params: {
       idCard: cardId,
       name,
@@ -105,7 +105,7 @@ export const addCheckItem = async (checklistId, name) => {
   const res = await api.post(
     `/checklists/${checklistId}/checkItems`,
     null,
-    { params: { name } }
+    { params: { name } },
   );
   return res.data;
 };
@@ -113,7 +113,7 @@ export const addCheckItem = async (checklistId, name) => {
 // Delete checklist item
 export const deleteCheckItem = async (checklistId, checkItemId) => {
   await api.delete(
-    `/checklists/${checklistId}/checkItems/${checkItemId}`
+    `/checklists/${checklistId}/checkItems/${checkItemId}`,
   );
 };
 
@@ -121,13 +121,13 @@ export const deleteCheckItem = async (checklistId, checkItemId) => {
 export const updateCheckItemState = async (
   cardId,
   checkItemId,
-  state
+  state,
 ) => {
   await api.put(
     `/cards/${cardId}/checkItem/${checkItemId}`,
     null,
     {
       params: { state }, // "complete" or "incomplete"
-    }
+    },
   );
 };

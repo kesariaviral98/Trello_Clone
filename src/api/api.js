@@ -1,9 +1,9 @@
-import axios from "axios";
-import config from "../config";
+import axios from 'axios';
+import config from '../config';
 
 const { BASE_URL, API_KEY, TOKEN } = config;
 
-// Axios instance → base URL + auth params 
+// Axios instance → base URL + auth params
 const api = axios.create({
   baseURL: BASE_URL,
   params: {

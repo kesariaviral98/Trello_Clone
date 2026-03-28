@@ -1,7 +1,7 @@
 
-import { Card, Button } from "antd";
-import CheckItem from "./CheckItem";
-import AddCheckItem from "./AddCheckItem";
+import { Card, Button } from 'antd';
+import CheckItem from './CheckItem';
+import AddCheckItem from './AddCheckItem';
 
 const ChecklistCard = function (props) {
   let items = [];
@@ -12,8 +12,8 @@ const ChecklistCard = function (props) {
   }
 
   return (
-    <Card size="small" style={{ marginBottom: "15px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between" }}>
+    <Card size="small" style={{ marginBottom: '15px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
         <b>{props.checklist.name}</b>
 
         {/* delete checklist */}
