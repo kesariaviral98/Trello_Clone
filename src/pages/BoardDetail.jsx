@@ -15,72 +15,68 @@ import CardDetail from "../components/CardDetail";
 import ListContainer from "../components/ListContainer";
 
 const BoardDetail = function () {
-  // get boardId from URL params
   const params = useParams();
   const boardId = params.boardId;
 
-  // state for lists and cards (cards stored as { listId: [cards] })
   const [lists, setLists] = useState([]);
   const [cards, setCards] = useState({});
-
-  // state for selected card (for modal)
   const [selectedCard, setSelectedCard] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
 
-  // input states for creating list and cards
   const [newListName, setNewListName] = useState("");
   const [newCardName, setNewCardName] = useState({});
 
-  // fetch lists and cards whenever boardId changes
   useEffect(function () {
-    async function load() {
+    async function fetchListsAndCards() {
       const fetchedLists = await getLists(boardId);
       setLists(fetchedLists);
 
       const allCards = {};
 
-      // fetch cards for each list
       for (let i = 0; i < fetchedLists.length; i = i++) {
         const list = fetchedLists[i];
         const listCards = await getCards(list.id);
-        allCards[list.id] = listCards;
+
+        // ensure we always store an array
+        if (Array.isArray(listCards) === true) {
+          allCards[list.id] = listCards;
+        } else {
+          allCards[list.id] = [];
+        }
       }
 
-      // store cards grouped by listId
       setCards(allCards);
     }
 
-    load();
+    fetchListsAndCards();
   }, [boardId]);
 
-  // reused after create/delete/update actions
-  async function fetchListsAndCards() {
-    const fetchedLists = await getLists(boardId);
-    setLists(fetchedLists);
-
-    const allCards = {};
-
-    for (let i = 0; i < fetchedLists.length; i = i++) {
-      const list = fetchedLists[i];
-      const listCards = await getCards(list.id);
-      allCards[list.id] = listCards;
-    }
-
-    setCards(allCards);
-  }
-
-  // create a new list
   async function handleCreateList() {
     if (newListName === "") {
       return;
     }
 
     await createList(boardId, newListName);
-    setNewListName(""); // reset input
-    fetchListsAndCards(); // refresh UI
+    setNewListName("");
+
+    // refresh lists and cards
+    const fetchedLists = await getLists(boardId);
+    setLists(fetchedLists);
+
+    const allCards = {};
+    for (let i = 0; i < fetchedLists.length; i = i++) {
+      const list = fetchedLists[i];
+      const listCards = await getCards(list.id);
+
+      if (Array.isArray(listCards) === true) {
+        allCards[list.id] = listCards;
+      } else {
+        allCards[list.id] = [];
+      }
+    }
+    setCards(allCards);
   }
 
-  // create a new card inside a specific list
   async function handleCreateCard(listId) {
     const value = newCardName[listId];
 
@@ -92,35 +88,74 @@ const BoardDetail = function () {
       return;
     }
 
-    // copy state to avoid mutation
+    // copy existing state
     const updated = {};
-
     for (const key in newCardName) {
       updated[key] = newCardName[key];
     }
-
-    // clear input for this list
     updated[listId] = "";
-
     setNewCardName(updated);
 
     await createCard(listId, value);
-    fetchListsAndCards(); // refresh cards
+
+    // refresh lists and cards
+    const fetchedLists = await getLists(boardId);
+    setLists(fetchedLists);
+
+    const allCards = {};
+    for (let i = 0; i < fetchedLists.length; i = i++) {
+      const list = fetchedLists[i];
+      const listCards = await getCards(list.id);
+
+      if (Array.isArray(listCards) === true) {
+        allCards[list.id] = listCards;
+      } else {
+        allCards[list.id] = [];
+      }
+    }
+    setCards(allCards);
   }
 
-  // delete list and refresh
   async function handleDeleteList(listId) {
     await deleteList(listId);
-    fetchListsAndCards();
+
+    const fetchedLists = await getLists(boardId);
+    setLists(fetchedLists);
+
+    const allCards = {};
+    for (let i = 0; i < fetchedLists.length; i = i++) {
+      const list = fetchedLists[i];
+      const listCards = await getCards(list.id);
+
+      if (Array.isArray(listCards) === true) {
+        allCards[list.id] = listCards;
+      } else {
+        allCards[list.id] = [];
+      }
+    }
+    setCards(allCards);
   }
 
-  // delete card and refresh
   async function handleDeleteCard(cardId) {
     await deleteCard(cardId);
-    fetchListsAndCards();
+
+    const fetchedLists = await getLists(boardId);
+    setLists(fetchedLists);
+
+    const allCards = {};
+    for (let i = 0; i < fetchedLists.length; i = i++) {
+      const list = fetchedLists[i];
+      const listCards = await getCards(list.id);
+
+      if (Array.isArray(listCards) === true) {
+        allCards[list.id] = listCards;
+      } else {
+        allCards[list.id] = [];
+      }
+    }
+    setCards(allCards);
   }
 
-  // open card detail modal
   function openCard(card) {
     setSelectedCard(card);
     setModalVisible(true);
@@ -136,11 +171,8 @@ const BoardDetail = function () {
         backgroundRepeat: "no-repeat",
       }}
     >
-      <h2 style={{ color: "#fff", marginBottom: "20px" }}>
-        Board Details
-      </h2>
+      <h2 style={{ color: "#fff", marginBottom: "20px" }}>Board Details</h2>
 
-      {/* input for creating new list */}
       <div style={{ display: "flex", gap: "10px", marginBottom: "30px" }}>
         <Input
           placeholder="New list name"
@@ -150,13 +182,11 @@ const BoardDetail = function () {
           }}
           style={{ width: "250px" }}
         />
-
         <Button type="primary" onClick={handleCreateList}>
           Add List
         </Button>
       </div>
 
-      {/* lists container */}
       <div
         style={{
           display: "flex",
@@ -167,17 +197,12 @@ const BoardDetail = function () {
         }}
       >
         {lists.map(function (list) {
-          // fallback to empty array if cards not loaded yet
-          let listCards = cards[list.id];
           let safeCards = [];
-
-          if (listCards !== undefined) {
-            safeCards = listCards;
+          if (Array.isArray(cards[list.id]) === true) {
+            safeCards = cards[list.id];
           }
 
-          // input value for this list
           let value = "";
-
           if (newCardName[list.id] !== undefined) {
             value = newCardName[list.id];
           }
@@ -195,15 +220,11 @@ const BoardDetail = function () {
                 handleCreateCard(list.id);
               }}
               onInputChange={function (event) {
-                // copy state to avoid mutation
                 const updated = {};
-
                 for (const key in newCardName) {
                   updated[key] = newCardName[key];
                 }
-
                 updated[list.id] = event.target.value;
-
                 setNewCardName(updated);
               }}
             />
@@ -211,7 +232,6 @@ const BoardDetail = function () {
         })}
       </div>
 
-      {/* card detail modal */}
       {selectedCard !== null && (
         <CardDetail
           card={selectedCard}
