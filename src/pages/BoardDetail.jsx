@@ -33,16 +33,11 @@ const BoardDetail = function () {
 
       const allCards = {};
 
-      for (let i = 0; i < fetchedLists.length; i = i++) {
+      for (let i = 0; i < fetchedLists.length; i = i + 1) {
         const list = fetchedLists[i];
         const listCards = await getCards(list.id);
 
-        // ensure we always store an array
-        if (Array.isArray(listCards) === true) {
-          allCards[list.id] = listCards;
-        } else {
-          allCards[list.id] = [];
-        }
+        allCards[list.id] = listCards;
       }
 
       setCards(allCards);
@@ -59,20 +54,14 @@ const BoardDetail = function () {
     await createList(boardId, newListName);
     setNewListName("");
 
-    // refresh lists and cards
     const fetchedLists = await getLists(boardId);
     setLists(fetchedLists);
 
     const allCards = {};
-    for (let i = 0; i < fetchedLists.length; i = i++) {
+    for (let i = 0; i < fetchedLists.length; i = i + 1) {
       const list = fetchedLists[i];
       const listCards = await getCards(list.id);
-
-      if (Array.isArray(listCards) === true) {
-        allCards[list.id] = listCards;
-      } else {
-        allCards[list.id] = [];
-      }
+      allCards[list.id] = listCards;
     }
     setCards(allCards);
   }
@@ -88,7 +77,6 @@ const BoardDetail = function () {
       return;
     }
 
-    // copy existing state
     const updated = {};
     for (const key in newCardName) {
       updated[key] = newCardName[key];
@@ -98,20 +86,14 @@ const BoardDetail = function () {
 
     await createCard(listId, value);
 
-    // refresh lists and cards
     const fetchedLists = await getLists(boardId);
     setLists(fetchedLists);
 
     const allCards = {};
-    for (let i = 0; i < fetchedLists.length; i = i++) {
+    for (let i = 0; i < fetchedLists.length; i = i + 1) {
       const list = fetchedLists[i];
       const listCards = await getCards(list.id);
-
-      if (Array.isArray(listCards) === true) {
-        allCards[list.id] = listCards;
-      } else {
-        allCards[list.id] = [];
-      }
+      allCards[list.id] = listCards;
     }
     setCards(allCards);
   }
@@ -123,15 +105,10 @@ const BoardDetail = function () {
     setLists(fetchedLists);
 
     const allCards = {};
-    for (let i = 0; i < fetchedLists.length; i = i++) {
+    for (let i = 0; i < fetchedLists.length; i = i + 1) {
       const list = fetchedLists[i];
       const listCards = await getCards(list.id);
-
-      if (Array.isArray(listCards) === true) {
-        allCards[list.id] = listCards;
-      } else {
-        allCards[list.id] = [];
-      }
+      allCards[list.id] = listCards;
     }
     setCards(allCards);
   }
@@ -143,15 +120,10 @@ const BoardDetail = function () {
     setLists(fetchedLists);
 
     const allCards = {};
-    for (let i = 0; i < fetchedLists.length; i = i++) {
+    for (let i = 0; i < fetchedLists.length; i = i + 1) {
       const list = fetchedLists[i];
       const listCards = await getCards(list.id);
-
-      if (Array.isArray(listCards) === true) {
-        allCards[list.id] = listCards;
-      } else {
-        allCards[list.id] = [];
-      }
+      allCards[list.id] = listCards;
     }
     setCards(allCards);
   }
@@ -171,7 +143,9 @@ const BoardDetail = function () {
         backgroundRepeat: "no-repeat",
       }}
     >
-      <h2 style={{ color: "#fff", marginBottom: "20px" }}>Board Details</h2>
+      <h2 style={{ color: "#fff", marginBottom: "20px" }}>
+        Board Details
+      </h2>
 
       <div style={{ display: "flex", gap: "10px", marginBottom: "30px" }}>
         <Input
@@ -182,6 +156,7 @@ const BoardDetail = function () {
           }}
           style={{ width: "250px" }}
         />
+
         <Button type="primary" onClick={handleCreateList}>
           Add List
         </Button>
@@ -197,12 +172,15 @@ const BoardDetail = function () {
         }}
       >
         {lists.map(function (list) {
+
           let safeCards = [];
-          if (Array.isArray(cards[list.id]) === true) {
+
+          if (cards[list.id] !== undefined && cards[list.id] !== null) {
             safeCards = cards[list.id];
           }
 
           let value = "";
+
           if (newCardName[list.id] !== undefined) {
             value = newCardName[list.id];
           }
@@ -221,10 +199,13 @@ const BoardDetail = function () {
               }}
               onInputChange={function (event) {
                 const updated = {};
+
                 for (const key in newCardName) {
                   updated[key] = newCardName[key];
                 }
+
                 updated[list.id] = event.target.value;
+
                 setNewCardName(updated);
               }}
             />
