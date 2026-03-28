@@ -26,25 +26,28 @@ const BoardDetail = function () {
   const [newListName, setNewListName] = useState("");
   const [newCardName, setNewCardName] = useState({});
 
-  useEffect(function () {
-    async function fetchListsAndCards() {
-      const fetchedLists = await getLists(boardId);
-      setLists(fetchedLists);
+  useEffect(
+    function () {
+      async function fetchListsAndCards() {
+        const fetchedLists = await getLists(boardId);
+        setLists(fetchedLists);
 
-      const allCards = {};
+        const allCards = {};
 
-      for (let i = 0; i < fetchedLists.length; i = i + 1) {
-        const list = fetchedLists[i];
-        const listCards = await getCards(list.id);
+        for (let i = 0; i < fetchedLists.length; i = i + 1) {
+          const list = fetchedLists[i];
+          const listCards = await getCards(list.id);
 
-        allCards[list.id] = listCards;
+          allCards[list.id] = listCards;
+        }
+
+        setCards(allCards);
       }
 
-      setCards(allCards);
-    }
-
-    fetchListsAndCards();
-  }, [boardId]);
+      fetchListsAndCards();
+    },
+    [boardId],
+  );
 
   async function handleCreateList() {
     if (newListName === "") {
@@ -143,9 +146,7 @@ const BoardDetail = function () {
         backgroundRepeat: "no-repeat",
       }}
     >
-      <h2 style={{ color: "#fff", marginBottom: "20px" }}>
-        Board Details
-      </h2>
+      <h2 style={{ color: "#fff", marginBottom: "20px" }}>Board Details</h2>
 
       <div style={{ display: "flex", gap: "10px", marginBottom: "30px" }}>
         <Input
@@ -172,7 +173,6 @@ const BoardDetail = function () {
         }}
       >
         {lists.map(function (list) {
-
           let safeCards = [];
 
           if (cards[list.id] !== undefined && cards[list.id] !== null) {
