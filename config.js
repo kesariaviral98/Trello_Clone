@@ -1,0 +1,5 @@
+export const config = {
+  API_KEY: import.meta.env.VITE_API_KEY,
+  TOKEN: import.meta.env.VITE_TOKEN,
+  BASE_URL: import.meta.env.VITE_BASE_URL,
+};
