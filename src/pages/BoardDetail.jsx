@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button, Input } from 'antd';
 import { useParams } from 'react-router-dom';
+import img from '../assets/img.jpg';
 
 import {
   getLists,
@@ -141,7 +142,7 @@ const BoardDetail = function () {
       style={{
         padding: '20px',
         minHeight: '100vh',
-        background: 'url(\'../src/assets/img.jpg\')',
+        backgroundImage: `url(${img})`,
         backgroundSize: 'cover',
         backgroundRepeat: 'no-repeat',
       }}
